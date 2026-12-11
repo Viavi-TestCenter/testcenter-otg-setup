@@ -219,7 +219,6 @@ def __tgen_bgp_config(snappi_api,
         dual_stack_flag: notation for dual or single stack
     """
     config = snappi_api.config()
-    snappi_api.enable_scaling(True)
     p1, p2 = (
         config.ports.port(name="Source", location=temp_tg_port[0]['location'])
         .port(name="Destination", location=temp_tg_port[1]['location'])
@@ -237,7 +236,7 @@ def __tgen_bgp_config(snappi_api,
     lp2.ethernet.name = "lag_Ethernet 2"
     lp2.ethernet.mac = "00:13:01:00:00:02"
 
-    config.options.port_options.location_preemption = True
+    #config.options.port_options.location_preemption = True
     layer1 = config.layer1.layer1()[-1]
     layer1.name = 'port settings'
     layer1.port_names = [port.name for port in config.ports]
@@ -375,7 +374,7 @@ def get_convergence_for_remote_link_failover(snappi_api,
             lp.ethernet.mac = "00:10:01:00:00:%s" % m
             config.devices.device(name='Topology %d' % i)
 
-        config.options.port_options.location_preemption = True
+        #config.options.port_options.location_preemption = True
         layer1 = config.layer1.layer1()[-1]
         layer1.name = 'port settings'
         layer1.port_names = [port.name for port in config.ports]
@@ -621,9 +620,6 @@ def get_bgp_scalability_result(snappi_api, localhost, bgp_config, flag, duthost)
         bgp_config: tgen_bgp_config
     """
     snappi_api.set_config(bgp_config)
-    ixnet = snappi_api._ixnetwork
-    if str(ixnet.Locations.find()[0].DeviceType) == 'Optixia XV':
-        ixnet.Traffic.Statistics.CpdpConvergence.EnableDataPlaneEventsRateMonitor = False
     warning = run_traffic(snappi_api, duthost)
     if warning == 1:
         msg = "THRESHOLD_EXCEEDED warning message observed in syslog"
