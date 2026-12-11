@@ -1099,12 +1099,15 @@ def get_RIB_IN_capacity(snappi_api,
         if route_type == 'IPv4':
             rx_flows = create_v4_topo()
             flow = config.flows.flow(name='IPv4_Traffic_%d' % routes)[-1]
+            ipv4_1 = config.devices[0].ethernets[0].ipv4_addresses[0]
+            flow.tx_rx.device.tx_names = [ipv4_1.name]
         elif route_type == 'IPv6':
             rx_flows = create_v6_topo()
             flow = config.flows.flow(name='IPv6_Traffic_%d' % routes)[-1]
+            ipv6_1 = config.devices[0].ethernets[0].ipv6_addresses[0]
+            flow.tx_rx.device.tx_names = [ipv6_1.name]
         else:
             raise Exception('Invalid route type given')
-        flow.tx_rx.device.tx_names = [config.devices[0].name]
         flow.tx_rx.device.rx_names = rx_flows
         flow.size.fixed = 1024
         flow.rate.percentage = 100
